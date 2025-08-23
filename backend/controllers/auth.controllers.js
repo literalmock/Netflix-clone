@@ -2,6 +2,7 @@ import User from "../models/user.models.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import ENVVARS from "../config/envVars.js";
+import { genTokenAndSetCookie } from "../utils/generateToken.js";
 
 export const signup = async (req, res) => {
   try {
@@ -63,12 +64,7 @@ export const signup = async (req, res) => {
 
    await newUser.save();
 
-     const token = jwt.sign({ userId: user._id }, ENVVARS.JWT_SECRET, { expiresIn: '1h' });
-  res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
-      maxAge: 3600000 // 1 hour
-  });
+   genTokenAndSetCookie(newUser._id, res);
 
     res.status(201).json({
       success: true,
@@ -105,13 +101,7 @@ export const login = async (req, res) => {
 
 
   //jwt-setup and cookie setting
-
-  const token = jwt.sign({ userId: user._id }, ENVVARS.JWT_SECRET, { expiresIn: '1h' });
-  res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
-      maxAge: 3600000 // 1 hour
-  });
+  const token = genTokenAndSetCookie(user, res);
 
   res.send({ success: true, user:{
         ...user._doc,
@@ -123,7 +113,7 @@ export const login = async (req, res) => {
 
 export const logout = async (req, res) => {
 try {
-  res.clearCookie('token');
+  res.clearCookie('jwt-netflix');
   res.send({ success: true, message: 'Logout successful' });
 } catch (error) {
   res.status(500).send({ success: false, message: 'Logout failed', error: error.message });

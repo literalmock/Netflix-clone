@@ -6,6 +6,6 @@ const ENVVARS = {
   JWT_SECRET: process.env.JWT_SECRET
 };
 
-console.log(ENVVARS.PORT);
+// console.log(ENVVARS.PORT);
 
 export default ENVVARS;
